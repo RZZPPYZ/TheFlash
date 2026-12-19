@@ -1,20 +1,23 @@
 import type {
   AppConfig,
+  ConfirmDialogOptions,
   DraftSnapshot,
   NoteSummary,
   SaveResult,
-  UnsavedChoice,
   ThemeName
 } from '../../shared/types'
 
 interface FlashAPI {
   saveNote: (text: string) => Promise<SaveResult | null>
   getConfig: () => Promise<AppConfig>
-  unsavedDialog: () => Promise<UnsavedChoice>
+  confirmAction: (options: ConfirmDialogOptions) => Promise<boolean>
   showInFolder: () => Promise<void>
   hideWindow: () => void
-  onClearEditor: (cb: () => void) => () => void
   onFocusEditor: (cb: () => void) => () => void
+  onRequestNewNote: (cb: () => void) => () => void
+  onRequestClose: (cb: () => void) => () => void
+  onRequestQuit: (cb: () => void) => () => void
+  quitApp: () => void
   saveDraft: (text: string, notePath: string | null) => Promise<void>
   clearDraft: () => Promise<void>
   getDraft: () => Promise<DraftSnapshot | null>

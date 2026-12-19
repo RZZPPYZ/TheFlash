@@ -13,7 +13,9 @@ import {
   hideWindow,
   toggleWindow,
   getWindow,
-  markQuitting
+  markQuitting,
+  requestNewNote,
+  requestQuit
 } from './window'
 import { createTray, destroyTray } from './tray'
 import { registerHotkey, unregisterHotkey } from './hotkey'
@@ -39,15 +41,22 @@ if (!gotLock) {
 
 function bootstrap(): void {
   init()
-  registerIpc()
+  registerIpc(gracefulExit)
   createWindow()
 
   createTray({
-    onNewNote: () => showWindow(true),
+    onShow: () => showWindow(),
+    onNewNote: () => requestNewNote(),
     onOpenFolder: () => {
       void shell.openPath(getConfig().get().save_path)
     },
-    onExit: () => gracefulExit()
+    onExit: () => {
+      if (getWindow()) {
+        requestQuit()
+      } else {
+        gracefulExit()
+      }
+    }
   })
 
   registerHotkey(getConfig().get().hotkey, () => toggleWindow())

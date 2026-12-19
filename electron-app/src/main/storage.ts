@@ -6,7 +6,9 @@
  */
 
 import { promises as fs } from 'fs'
-import { join } from 'path'
+import { join, resolve } from 'path'
+import { shell } from 'electron'
+import { hasNoteExtension, isInsideDirectory } from './pathSafety'
 
 export interface SaveOutcome {
   path: string
@@ -60,15 +62,16 @@ export class NoteManager {
 
   /** Update an existing note file in-place. */
   async update(filepath: string, text: string): Promise<SaveOutcome> {
-    await fs.writeFile(filepath, text, 'utf-8')
+    const target = await this.resolveNotePath(filepath)
+    await fs.writeFile(target, text, 'utf-8')
     return { path: filepath }
   }
 
   /** Count all saved .md files in save_path. */
   getNoteCount(): number {
     try {
-      const entries = fsSync.readdirSync(this.savePath) as string[]
-      return entries.filter((f) => f.toLowerCase().endsWith('.md')).length
+      const entries = fsSync.readdirSync(this.savePath, { withFileTypes: true })
+      return entries.filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md')).length
     } catch {
       return 0
     }
@@ -77,9 +80,10 @@ export class NoteManager {
   /** List every saved note, newest first, with a short content preview. */
   getNotes(): NoteSummary[] {
     try {
-      return (fsSync.readdirSync(this.savePath) as string[])
-        .filter((f) => f.toLowerCase().endsWith('.md'))
-        .map((f) => {
+      return fsSync.readdirSync(this.savePath, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
+        .map((entry) => {
+          const f = entry.name
           const full = join(this.savePath, f)
           let preview = ''
           let modifiedAt = 0
@@ -122,15 +126,36 @@ export class NoteManager {
   }
 
   async load(filepath: string): Promise<string> {
-    return fs.readFile(filepath, 'utf-8')
+    return fs.readFile(await this.resolveNotePath(filepath), 'utf-8')
   }
 
   async delete(filepath: string): Promise<boolean> {
-    try {
-      await fs.unlink(filepath)
-      return true
-    } catch {
-      return false
+    const target = await this.resolveNotePath(filepath)
+    // Moving to the OS trash is recoverable; never unlink a note directly.
+    await shell.trashItem(target)
+    return true
+  }
+
+  /**
+   * Resolve a renderer-supplied note path and verify it is a .md file inside
+   * the configured notes folder — including after resolving symlinks.
+   */
+  private async resolveNotePath(filepath: string): Promise<string> {
+    if (typeof filepath !== 'string' || filepath.length === 0) {
+      throw new Error('Invalid note path')
     }
+    const root = resolve(this.savePath)
+    const candidate = resolve(filepath)
+    if (!hasNoteExtension(candidate) || !isInsideDirectory(root, candidate)) {
+      throw new Error(`Refusing to access a file outside the notes folder: ${filepath}`)
+    }
+    const [realRoot, realCandidate] = await Promise.all([
+      fs.realpath(root),
+      fs.realpath(candidate)
+    ])
+    if (!isInsideDirectory(realRoot, realCandidate)) {
+      throw new Error(`Refusing to follow a link outside the notes folder: ${filepath}`)
+    }
+    return candidate
   }
 }

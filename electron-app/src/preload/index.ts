@@ -7,9 +7,9 @@ import { contextBridge, ipcRenderer } from 'electron'
 import {
   IPC,
   type AppConfig,
+  type ConfirmDialogOptions,
   type DraftSnapshot,
   type NoteSummary,
-  type UnsavedChoice,
   type SaveResult,
   type ThemeName
 } from '../shared/types'
@@ -20,7 +20,8 @@ const flashAPI = {
 
   getConfig: (): Promise<AppConfig> => ipcRenderer.invoke(IPC.GET_CONFIG),
 
-  unsavedDialog: (): Promise<UnsavedChoice> => ipcRenderer.invoke(IPC.UNSAVED_DIALOG),
+  confirmAction: (options: ConfirmDialogOptions): Promise<boolean> =>
+    ipcRenderer.invoke(IPC.CONFIRM_ACTION, options),
 
   showInFolder: (): Promise<void> => ipcRenderer.invoke(IPC.SHOW_IN_FOLDER),
 
@@ -29,16 +30,32 @@ const flashAPI = {
   },
 
   // Main → renderer events.
-  onClearEditor: (cb: () => void): (() => void) => {
-    const listener = (): void => cb()
-    ipcRenderer.on(IPC.CLEAR_EDITOR, listener)
-    return () => ipcRenderer.removeListener(IPC.CLEAR_EDITOR, listener)
-  },
-
   onFocusEditor: (cb: () => void): (() => void) => {
     const listener = (): void => cb()
     ipcRenderer.on(IPC.FOCUS_EDITOR, listener)
     return () => ipcRenderer.removeListener(IPC.FOCUS_EDITOR, listener)
+  },
+
+  onRequestNewNote: (cb: () => void): (() => void) => {
+    const listener = (): void => cb()
+    ipcRenderer.on(IPC.REQUEST_NEW_NOTE, listener)
+    return () => ipcRenderer.removeListener(IPC.REQUEST_NEW_NOTE, listener)
+  },
+
+  onRequestClose: (cb: () => void): (() => void) => {
+    const listener = (): void => cb()
+    ipcRenderer.on(IPC.REQUEST_CLOSE, listener)
+    return () => ipcRenderer.removeListener(IPC.REQUEST_CLOSE, listener)
+  },
+
+  onRequestQuit: (cb: () => void): (() => void) => {
+    const listener = (): void => cb()
+    ipcRenderer.on(IPC.REQUEST_QUIT, listener)
+    return () => ipcRenderer.removeListener(IPC.REQUEST_QUIT, listener)
+  },
+
+  quitApp: (): void => {
+    ipcRenderer.send(IPC.QUIT_APP)
   },
 
   // Draft management.

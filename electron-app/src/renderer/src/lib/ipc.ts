@@ -1,9 +1,9 @@
 import type {
   AppConfig,
+  ConfirmDialogOptions,
   DraftSnapshot,
   NoteSummary,
   SaveResult,
-  UnsavedChoice,
   ThemeName
 } from '../../../shared/types'
 
@@ -12,11 +12,14 @@ const api = window.flash
 export const flash = {
   saveNote: (text: string): Promise<SaveResult | null> => api.saveNote(text),
   getConfig: (): Promise<AppConfig> => api.getConfig(),
-  unsavedDialog: (): Promise<UnsavedChoice> => api.unsavedDialog(),
+  confirmAction: (options: ConfirmDialogOptions): Promise<boolean> => api.confirmAction(options),
   showInFolder: (): Promise<void> => api.showInFolder(),
   hideWindow: (): void => api.hideWindow(),
-  onClearEditor: (cb: () => void): (() => void) => api.onClearEditor(cb),
   onFocusEditor: (cb: () => void): (() => void) => api.onFocusEditor(cb),
+  onRequestNewNote: (cb: () => void): (() => void) => api.onRequestNewNote(cb),
+  onRequestClose: (cb: () => void): (() => void) => api.onRequestClose(cb),
+  onRequestQuit: (cb: () => void): (() => void) => api.onRequestQuit(cb),
+  quitApp: (): void => api.quitApp(),
   saveDraft: (text: string, notePath: string | null): Promise<void> => api.saveDraft(text, notePath),
   clearDraft: (): Promise<void> => api.clearDraft(),
   getDraft: (): Promise<DraftSnapshot | null> => api.getDraft(),

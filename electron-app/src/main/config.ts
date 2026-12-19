@@ -1,7 +1,7 @@
 /**
  * Configuration manager — migrated from python-legacy/theflash/config.py.
  *
- * Reads/writes %APPDATA%/TheFlash/config.json with atomic write (tmp + rename),
+ * Reads/writes <appData>/TheFlash/config.json with atomic write (tmp + rename),
  * identical structure to the legacy Python app so the same file is shared
  * by both editions without conversion.
  *
@@ -115,6 +115,10 @@ export class Config {
   private freshDefaults(): AppConfig {
     const d = structuredClone(DEFAULT_CONFIG)
     d.save_path = getDefaultSavePath()
+    // Ctrl is the Windows default; macOS users expect Command.
+    if (process.platform === 'darwin') {
+      d.hotkey = { modifiers: ['Command', 'Shift'], key: d.hotkey.key }
+    }
     return d
   }
 

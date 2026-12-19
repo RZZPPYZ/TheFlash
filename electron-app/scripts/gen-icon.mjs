@@ -1,5 +1,5 @@
 /**
- * One-shot icon generator — writes resources/icon.png (256x256 RGB+alpha)
+ * One-shot icon generator — writes resources/icon.png (1024x1024 RGB+alpha)
  * using only Node's built-in zlib (no native deps needed).
  *
  * Draws an amber lightning bolt on a transparent background.
@@ -12,7 +12,10 @@ import { fileURLToPath } from 'node:url'
 import { deflateSync } from 'node:zlib'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const SIZE = 256
+const SIZE = 1024
+// Bolt coordinates below are authored in a 256px design space.
+const DESIGN_SIZE = 256
+const SCALE = SIZE / DESIGN_SIZE
 
 // RGBA framebuffer
 const buf = Buffer.alloc(SIZE * SIZE * 4)
@@ -48,7 +51,7 @@ const AMBER_EDGE = [251, 191, 36, 255] // softer highlight
 for (let y = 0; y < SIZE; y++) {
   for (let x = 0; x < SIZE; x++) {
     const idx = (y * SIZE + x) * 4
-    if (pointInPoly(x, y, bolt)) {
+    if (pointInPoly(x / SCALE, y / SCALE, bolt)) {
       // Simple vertical gradient: brighter near top.
       const t = y / SIZE
       const r = Math.round(AMBER_EDGE[0] * (1 - t) + AMBER[0] * t)

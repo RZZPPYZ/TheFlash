@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MOD_KEY } from '../lib/platform'
 
 interface Props {
   text: string
@@ -53,7 +54,7 @@ export default function StatusBar({
                   ? 'bg-base-700 text-ink-300 hover:bg-base-600'
                   : 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'
             }`}
-            title="Toggle all notes (Ctrl+Shift+H)"
+            title={`Toggle all notes (${MOD_KEY}+Shift+H)`}
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M1 3h10M1 6h10M1 9h10" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />

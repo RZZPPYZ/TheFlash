@@ -42,17 +42,26 @@ export const DEFAULT_CONFIG: AppConfig = {
   theme: 'dark'
 }
 
-export type UnsavedChoice = 'save' | 'discard' | 'cancel'
+export interface ConfirmDialogOptions {
+  title: string
+  message: string
+  detail?: string
+  confirmLabel?: string
+  cancelLabel?: string
+}
 
 /** IPC channel names — single source of truth for main/preload/renderer. */
 export const IPC = {
   SAVE_NOTE: 'flash:save-note', // renderer → main: persist text, returns SaveResult|null
   GET_CONFIG: 'flash:get-config', // renderer → main: get config snapshot
-  UNSAVED_DIALOG: 'flash:unsaved-dialog', // renderer → main: ask Save/Discard/Cancel
+  CONFIRM_ACTION: 'flash:confirm-action', // renderer → main: native confirm dialog
   SHOW_IN_FOLDER: 'flash:show-in-folder', // renderer → main: open notes dir
   HIDE_WINDOW: 'flash:hide-window', // renderer → main: hide editor (after save / escape)
-  CLEAR_EDITOR: 'flash:clear-editor', // main → renderer: start a fresh note
   FOCUS_EDITOR: 'flash:focus-editor', // main → renderer: focus the active editor
+  REQUEST_NEW_NOTE: 'flash:request-new-note', // main → renderer: save current, then start a fresh note
+  REQUEST_CLOSE: 'flash:request-close', // main → renderer: save current, then hide the window
+  REQUEST_QUIT: 'flash:request-quit', // main → renderer: save current, then let the app exit
+  QUIT_APP: 'flash:quit-app', // renderer → main: save finished, exit now
   SAVE_DRAFT: 'flash:save-draft', // renderer → main: persist daily draft
   CLEAR_DRAFT: 'flash:clear-draft', // renderer → main: delete draft
   GET_DRAFT: 'flash:get-draft', // renderer → main: load the current draft

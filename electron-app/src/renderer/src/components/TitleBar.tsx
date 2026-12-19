@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ThemeName } from '../../../shared/types'
+import { MOD_KEY } from '../lib/platform'
 
 interface Props {
   modified: boolean
@@ -84,7 +85,7 @@ export default function TitleBar({
                   ? 'text-ink-500 hover:text-ink-300'
                   : 'text-zinc-400 hover:text-zinc-600'
             }`}
-            title="Preview Markdown and Mermaid (Ctrl+Shift+P)"
+            title={`Preview Markdown and Mermaid (${MOD_KEY}+Shift+P)`}
           >
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
               <path d="M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4S1.5 8 1.5 8z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />

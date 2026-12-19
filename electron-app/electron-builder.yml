@@ -13,3 +13,15 @@ win:
       arch:
         - x64
   icon: resources/icon.png
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  icon: resources/icon.png

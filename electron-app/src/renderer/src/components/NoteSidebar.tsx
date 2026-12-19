@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { NoteSummary } from '../../../shared/types'
+import { MOD_KEY } from '../lib/platform'
 
 interface Props {
   notes: NoteSummary[]
@@ -38,7 +39,7 @@ export default function NoteSidebar({
   }, [open])
 
   async function handleClick(e: React.MouseEvent, note: NoteSummary): Promise<void> {
-    // Ctrl+click: toggle multi-select
+    // Ctrl/Cmd+click: toggle multi-select
     if (e.ctrlKey || e.metaKey) {
       const next = new Set(selectedPaths)
       if (next.has(note.path)) {
@@ -50,7 +51,7 @@ export default function NoteSidebar({
       return
     }
 
-    // Normal click without Ctrl: clear selection, load note
+    // Normal click without the modifier: clear selection, load note
     onSelectionChange(new Set())
     try {
       const content = await window.flash.loadNote(note.path)
@@ -60,9 +61,6 @@ export default function NoteSidebar({
 
   function handleDelete(e: React.MouseEvent, filepath: string): void {
     e.stopPropagation()
-    const next = new Set(selectedPaths)
-    next.delete(filepath)
-    onSelectionChange(next)
     void onDeleteNote(filepath)
   }
 
@@ -70,7 +68,6 @@ export default function NoteSidebar({
     const selected = notes.filter((n) => selectedPaths.has(n.path))
     if (selected.length >= 2) {
       onMergeNotes(selected)
-      onSelectionChange(new Set())
     }
   }
 
@@ -100,7 +97,7 @@ export default function NoteSidebar({
               className={`grid h-5 w-5 place-items-center rounded transition-colors ${
                 dark ? 'hover:bg-accent/20 text-accent' : 'hover:bg-amber-100 text-amber-600'
               }`}
-              title="Merge selected notes (Ctrl+E)"
+              title={`Merge selected notes (${MOD_KEY}+E)`}
             >
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                 <path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -128,7 +125,7 @@ export default function NoteSidebar({
         <div className={`px-3 py-1 text-[10px] ${
           dark ? 'text-ink-500 bg-base-900/30' : 'text-zinc-400 bg-zinc-100/50'
         }`}>
-          Ctrl+click to select, Ctrl+E to merge
+          {MOD_KEY}+click to select, {MOD_KEY}+E to merge
         </div>
       )}
 
@@ -180,7 +177,7 @@ export default function NoteSidebar({
                       ? 'text-ink-500 hover:bg-danger/20 hover:text-danger'
                       : 'text-zinc-400 hover:bg-red-50 hover:text-red-500'
                   }`}
-                  title="Delete note"
+                  title="Move note to Trash"
                 >
                   <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                     <path d="M1.5 2.5h7M3.5 2.5V1.5h3v1M3 2.5l.5 5h3l.5-5" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" />
